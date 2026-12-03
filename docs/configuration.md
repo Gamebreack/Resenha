@@ -11,7 +11,8 @@ Copie `.env.example` para `.env` e preencha:
 - `GOOGLE_SHEET_TAB`: aba da carteira, normalmente `Consolidado`.
 - `CACHE_DB_PATH`: caminho do SQLite local.
 - `PREMARKET_HOUR`: hora local do pré-mercado.
-- `GOOGLE_TOKEN_PATH`: caminho do arquivo de token OAuth do Google (opcional; possui um padrão local).
+- `GOOGLE_TOKEN_PATH`: caminho do arquivo de token OAuth do Google (opcional; padrão `google_token.json`).
+- `FALLBACK_TICKERS`: lista JSON de tickers usada se a planilha não puder ser lida (opcional; padrão `[]`), ex.: `["AAAA3","BBBB11"]`.
 
 Nunca versione `.env` ou tokens OAuth.
 

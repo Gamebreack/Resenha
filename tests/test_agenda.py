@@ -127,7 +127,7 @@ def test_fetch_relevant_emails_returns_parsed_summaries(token_path):
 
     list_kwargs = mock_service.users().messages().list.call_args.kwargs
     assert list_kwargs["userId"] == "me"
-    assert list_kwargs["q"] == "is:unread newer_than:1d"
+    assert list_kwargs["q"] == "newer_than:1d"
 
 
 def test_fetch_relevant_emails_respects_max_results(token_path):
@@ -158,6 +158,38 @@ def test_fetch_relevant_emails_respects_max_results(token_path):
         emails = fetch_relevant_emails(token_path, max_results=3)
 
     assert len(emails) == 3
+
+
+def test_fetch_relevant_emails_default_covers_full_day(token_path):
+    raw_list = {"messages": [{"id": f"msg{i}"} for i in range(60)]}
+
+    def _get_message(userId, id, format, metadataHeaders):
+        return MagicMock(
+            execute=MagicMock(
+                return_value={
+                    "payload": {
+                        "headers": [
+                            {"name": "From", "value": f"sender{id}"},
+                            {"name": "Subject", "value": f"subject{id}"},
+                        ]
+                    }
+                }
+            )
+        )
+
+    mock_service = MagicMock()
+    mock_service.users().messages().list().execute.return_value = raw_list
+    mock_service.users().messages().get.side_effect = _get_message
+
+    with patch("resenha.agenda.Credentials") as mock_creds, patch(
+        "resenha.agenda.build", return_value=mock_service
+    ):
+        mock_creds.from_authorized_user_file.return_value = MagicMock()
+        emails = fetch_relevant_emails(token_path)
+
+    assert len(emails) == 60
+    list_kwargs = mock_service.users().messages().list.call_args.kwargs
+    assert list_kwargs["maxResults"] == 100
 
 
 def test_fetch_calendar_events_graceful_failure(token_path):

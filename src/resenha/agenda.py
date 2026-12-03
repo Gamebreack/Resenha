@@ -99,8 +99,8 @@ def fetch_calendar_events(token_path: Path, max_results: int = 20) -> list[Calen
         return []
 
 
-def fetch_relevant_emails(token_path: Path, max_results: int = 5) -> list[EmailSummary]:
-    """Fetch recent unread Gmail messages from the last 24 hours."""
+def fetch_relevant_emails(token_path: Path, max_results: int = 100) -> list[EmailSummary]:
+    """Fetch recent Gmail messages (read or unread) from the last 24 hours."""
     try:
         creds = _load_credentials(token_path)
         service = build("gmail", "v1", credentials=creds)
@@ -108,7 +108,7 @@ def fetch_relevant_emails(token_path: Path, max_results: int = 5) -> list[EmailS
         list_result = (
             service.users()
             .messages()
-            .list(userId="me", q="is:unread newer_than:1d")
+            .list(userId="me", q="newer_than:1d", maxResults=max_results)
             .execute()
         )
         messages = list_result.get("messages", [])[:max_results]

@@ -159,9 +159,17 @@ class TestRunPipeline:
 
     @pytest.mark.asyncio
     async def test_run_pipeline_fallback_tickers_when_portfolio_fails(
-        self, mock_settings, fake_macro, fake_context
+        self, monkeypatch, fake_macro, fake_context
     ):
-        """When read_portfolio fails, pipeline uses hardcoded fallback ticker list."""
+        """When read_portfolio fails, pipeline uses the configured FALLBACK_TICKERS."""
+        monkeypatch.setenv("DISCORD_BOT_TOKEN", "mock-token")
+        monkeypatch.setenv("DISCORD_CHANNEL_ID", "123456789")
+        monkeypatch.setenv("GEMINI_API_KEY", "mock-api-key")
+        monkeypatch.setenv("GOOGLE_SHEET_ID", "mock-sheet-id")
+        monkeypatch.setenv("FALLBACK_TICKERS", '["AAAA3", "BBBB4", "CCCC11"]')
+        from resenha.config import Settings
+
+        settings = Settings()
         with (
             patch("resenha.pipeline.read_portfolio", side_effect=Exception("Auth error")),
             patch("resenha.pipeline.fetch_price", return_value={"price": 30.0}) as mock_price,
@@ -181,11 +189,11 @@ class TestRunPipeline:
         ):
             from resenha.pipeline import run_pipeline
 
-            result = await run_pipeline(mock_settings, "pre-market")
+            result = await run_pipeline(settings, "pre-market")
 
             assert result == "ok"
-            # Should have called fetch_price for each fallback ticker (11 tickers)
-            assert mock_price.call_count == 11
+            called = [c.args[0] for c in mock_price.call_args_list]
+            assert called == ["AAAA3", "BBBB4", "CCCC11"]
 
     @pytest.mark.asyncio
     async def test_run_pipeline_saves_briefing_memory(

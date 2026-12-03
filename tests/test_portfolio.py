@@ -256,6 +256,22 @@ def _build_mock_service():
 
 @patch("resenha.portfolio.Credentials")
 @patch("resenha.portfolio.build")
+def test_read_portfolio_default_token_path_is_generic(
+    mock_build: MagicMock,
+    mock_creds_cls: MagicMock,
+) -> None:
+    """Without token_path, read_portfolio uses the generic local default."""
+    mock_build.return_value = _build_mock_service()
+
+    from resenha.portfolio import read_portfolio
+
+    read_portfolio("fake-sheet-id", "Consolidado")
+
+    mock_creds_cls.from_authorized_user_file.assert_called_once_with("google_token.json")
+
+
+@patch("resenha.portfolio.Credentials")
+@patch("resenha.portfolio.build")
 def test_read_portfolio_returns_eleven_assets(
     mock_build: MagicMock,
     mock_creds_cls: MagicMock,

@@ -23,7 +23,7 @@ yfinance prices ───────┼─→ assembler (BriefingContext) → G
 BCB macro + RSS news ──┘         ↑ SQLite cache + briefing memory + reactions
 ```
 
-- `src/resenha/pipeline.py`: orchestrates fetch → assemble → generate → deliver; `_try_step` isolates failures; `FALLBACK_TICKERS` used when the portfolio read fails.
+- `src/resenha/pipeline.py`: orchestrates fetch → assemble → generate → deliver; `_try_step` isolates failures; the configurable `FALLBACK_TICKERS` (env) are used when the portfolio read fails.
 - `src/resenha/__main__.py`: `--once <style>` for single runs, `--schedule` for the built-in asyncio scheduler.
 - `data/`: local SQLite cache, briefing memory, and reaction registry (git-ignored).
 

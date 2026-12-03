@@ -22,11 +22,6 @@ from resenha.agenda import fetch_calendar_events, fetch_relevant_emails
 
 logger = logging.getLogger(__name__)
 
-FALLBACK_TICKERS = [
-    "BANK4", "BNKB4", "ENGA3", "ENGB3", "ENGC11",
-    "SANE3", "TELE3", "SEGU3", "AGRO11", "LOGI11", "PAPE11",
-]
-
 
 async def run_pipeline(settings: Settings, style: str) -> str:
     """Run the full briefing pipeline and return the generated text."""
@@ -43,7 +38,7 @@ async def run_pipeline(settings: Settings, style: str) -> str:
         "portfolio read",
         [],
     )
-    tickers = [a.ticker for a in assets] if assets else FALLBACK_TICKERS
+    tickers = [a.ticker for a in assets] if assets else settings.fallback_tickers
 
     # 2. Fetch prices
     prices = {}

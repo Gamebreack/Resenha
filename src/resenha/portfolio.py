@@ -42,7 +42,7 @@ def read_portfolio(
     sheet_id: str, tab_name: str, token_path: Path | None = None
 ) -> list[Asset]:
     """Fetch portfolio data from a Google Sheet tab."""
-    resolved = token_path or (Path("google_token.json"))
+    resolved = token_path or Path("google_token.json")
     creds = Credentials.from_authorized_user_file(str(resolved))
     service = build("sheets", "v4", credentials=creds)
 

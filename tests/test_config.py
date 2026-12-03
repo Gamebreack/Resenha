@@ -49,3 +49,33 @@ def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.cache_db_path == Path("data/resenha.db")
     assert settings.premarket_hour == 7
     assert settings.eod_hour == 19
+
+
+def test_settings_private_defaults_are_generic(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without a .env, no personal tickers or local paths leak in as defaults."""
+    monkeypatch.setenv("DISCORD_BOT_TOKEN", "mock-token")
+    monkeypatch.setenv("DISCORD_CHANNEL_ID", "123456789")
+    monkeypatch.setenv("GEMINI_API_KEY", "mock-api-key")
+    monkeypatch.setenv("GOOGLE_SHEET_ID", "mock-sheet-id")
+    monkeypatch.delenv("FALLBACK_TICKERS", raising=False)
+    monkeypatch.delenv("GOOGLE_TOKEN_PATH", raising=False)
+
+    from resenha.config import Settings
+
+    settings = Settings(_env_file=None)
+
+    assert settings.fallback_tickers == []
+    assert settings.google_token_path == Path("google_token.json")
+
+
+def test_settings_fallback_tickers_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """FALLBACK_TICKERS is read from the environment as a JSON list."""
+    monkeypatch.setenv("DISCORD_BOT_TOKEN", "mock-token")
+    monkeypatch.setenv("DISCORD_CHANNEL_ID", "123456789")
+    monkeypatch.setenv("GEMINI_API_KEY", "mock-api-key")
+    monkeypatch.setenv("GOOGLE_SHEET_ID", "mock-sheet-id")
+    monkeypatch.setenv("FALLBACK_TICKERS", '["AAAA3", "BBBB11"]')
+
+    from resenha.config import Settings
+
+    assert Settings(_env_file=None).fallback_tickers == ["AAAA3", "BBBB11"]
